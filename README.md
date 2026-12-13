@@ -315,6 +315,14 @@ db.auth.getSession().then(({data})=>{
  else status("Connecte-toi pour entrer dans Bubulle ♡");
 });
 </script>
+
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js").catch(console.error);
+  });
+}
+</script>
 </body>
 </html>
 
