@@ -1,190 +1,315 @@
-# Bulle-
+
 <!DOCTYPE html>
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#f9e8f1">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Bubulle 🫧</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#fff9fc;color:#594b5b;font-family:Georgia,serif}
-header{background:#f9e8f1;padding:25px 20px;text-align:center;border-radius:0 0 30px 30px}
-header h1{font-size:38px;margin:0;color:#a66d91}
-header p{margin:8px 0 0;color:#9b8296}
-nav{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;padding:16px 8px}
-nav button{border:0;background:#f5eaf2;color:#8e6685;padding:11px 14px;border-radius:20px;font-size:14px}
-nav button.active{background:#dcb9d1;color:white}
-main{max-width:650px;margin:auto;padding:12px 18px 35px}
-h2{color:#a66d91;font-size:25px}
-.card{background:white;border:1px solid #f1e2ed;border-radius:22px;padding:18px;margin:13px 0;box-shadow:0 4px 15px #e8d8e333}
-input,textarea{width:100%;padding:13px;border:1px solid #ead8e5;border-radius:13px;margin:7px 0;font:inherit;background:#fffafd}
-textarea{min-height:90px;resize:vertical}
-.action{background:#dcb9d1;color:white;border:0;border-radius:18px;padding:12px 18px;font:inherit;margin-top:8px}
-.muted{color:#a995a7;font-size:14px}
-.polaroid{background:#fff;padding:10px;border:1px solid #eee;margin:8px 0;border-radius:12px}
-.polaroid img{width:100%;border-radius:8px;max-height:300px;object-fit:cover}
-.bubble{font-size:30px}
-footer{text-align:center;color:#b29bad;padding:25px}
+body{margin:0;background:#fff8fc;color:#594d65;font-family:Georgia,serif}
+header{text-align:center;padding:25px 12px;background:#f4e7f7}
+h1{margin:0;color:#a77bb7;font-size:34px}
+header p{margin:7px 0 0}
+main{max-width:650px;margin:auto;padding:16px}
+.card{background:white;border:1px solid #f0e2f2;border-radius:20px;padding:17px;margin:14px 0;box-shadow:0 3px 12px #eaddec55}
+button{border:0;border-radius:14px;background:#cdaed9;color:white;padding:11px 15px;font-size:15px;cursor:pointer;margin:4px}
+button.secondary{background:#eee3f1;color:#755e7c}
+input,textarea{width:100%;padding:12px;border:1px solid #e6d6e9;border-radius:12px;margin:7px 0;font:inherit;background:#fffaff;color:#594d65}
+textarea{min-height:75px}
+nav{display:flex;flex-wrap:wrap;justify-content:center;gap:5px;margin:15px 0}
+nav button{background:#eadcf0;color:#70587a}
+nav button.active{background:#ad87bc;color:white}
+.panel{display:none}
+.panel.active{display:block}
+.item{background:#fff8fc;padding:12px;border-radius:13px;margin:9px 0;overflow-wrap:anywhere}
+small{color:#987fa1}
+img.photo{width:100%;border-radius:13px;margin-top:8px}
+.hidden{display:none!important}
+#status{padding:10px;text-align:center;color:#8b6a95}
 </style>
 </head>
 <body>
 <header>
-<div class="bubble">🫧 ✨ 🫧</div>
-<h1>Bubulle</h1>
+<h1>🫧 Bubulle 🫧</h1>
 <p>Notre petit monde à nous deux ♡</p>
 </header>
 
+<main>
+<div id="login" class="card">
+<h2>Bienvenue dans Bubulle !</h2>
+<p>Connecte-toi avec ton compte.</p>
+<input id="email" type="email" placeholder="Adresse e-mail">
+<input id="password" type="password" placeholder="Mot de passe">
+<button onclick="signIn()">Se connecter</button>
+<p id="loginError"></p>
+</div>
+
+<div id="app" class="hidden">
+<p id="welcome" style="text-align:center"></p>
 <nav>
-<button class="active" onclick="show('home',this)">🏠 Accueil</button>
-<button onclick="show('messages',this)">💌 Messages</button>
-<button onclick="show('album',this)">📸 Album</button>
-<button onclick="show('recipes',this)">🍓 Recettes</button>
-<button onclick="show('profile',this)">🎀 Profil</button>
+<button class="active" onclick="showTab('home',this)">Accueil</button>
+<button onclick="showTab('messages',this)">Messages</button>
+<button onclick="showTab('album',this)">Album</button>
+<button onclick="showTab('recipes',this)">Recettes</button>
+<button onclick="showTab('profile',this)">Profil</button>
 </nav>
 
-<main>
-<section id="home">
-<h2>Bienvenue dans Bubulle ♡</h2>
+<section id="home" class="panel active">
 <div class="card">
-<h3>🌷 Notre petit coin secret</h3>
-<p>Un endroit pour partager nos photos, nos recettes, nos souvenirs et nos petits mots.</p>
+<h2>Bienvenue chez nous ✨</h2>
+<p>Un petit espace pour partager nos souvenirs, nos recettes et nos journées.</p>
 </div>
 <div class="card">
-<h3>✨ Le défi du jour</h3>
-<p id="challenge">Photographie quelque chose qui te fait sourire aujourd'hui !</p>
-<textarea id="dailyNote" placeholder="Ajoute ton petit mot..."></textarea>
-<button class="action" onclick="saveNote()">Enregistrer mon mot</button>
-<p id="noteResult" class="muted"></p>
-</div>
-<div class="card">
-<h3>💗 Notre phrase du jour</h3>
-<p>Les petits souvenirs font les grandes amitiés.</p>
+<h2>Le défi du jour 🌷</h2>
+<p id="challenge"></p>
+<p>Envoyez une photo dans l'album avec un petit mot !</p>
 </div>
 </section>
 
-<section id="messages" hidden>
-<h2>💌 Nos messages</h2>
+<section id="messages" class="panel">
 <div class="card">
-<p class="muted">Notre conversation</p>
-<div id="messageList">Bienvenue dans notre petit espace ! ♡</div>
-<textarea id="messageText" placeholder="Écris un petit message..."></textarea>
-<button class="action" onclick="sendMessage()">Envoyer ♡</button>
-<p class="muted">Cette première version garde les messages sur cet appareil uniquement. La synchronisation entre vos deux téléphones sera ajoutée avec le serveur.</p>
+<h2>Notre messagerie 💌</h2>
+<div id="messageList"></div>
+<textarea id="messageText" placeholder="Écris ton message..."></textarea>
+<button onclick="sendMessage()">Envoyer ♡</button>
+<button class="secondary" onclick="loadMessages()">Actualiser</button>
 </div>
 </section>
 
-<section id="album" hidden>
-<h2>📸 Notre album</h2>
+<section id="album" class="panel">
 <div class="card">
-<p>Ajoute un souvenir à notre collection !</p>
+<h2>Notre album photo 📸</h2>
 <input id="photoFile" type="file" accept="image/*">
-<input id="photoCaption" placeholder="Une petite légende...">
-<button class="action" onclick="addPhoto()">Ajouter à l'album</button>
-</div>
+<textarea id="photoCaption" placeholder="Un petit mot pour accompagner la photo..."></textarea>
+<button onclick="uploadPhoto()">Ajouter à l'album</button>
 <div id="photoList"></div>
+</div>
 </section>
 
-<section id="recipes" hidden>
-<h2>🍓 Notre livre de recettes</h2>
+<section id="recipes" class="panel">
 <div class="card">
-<input id="recipeName" placeholder="Nom de la recette">
-<textarea id="recipeIngredients" placeholder="Ingrédients..."></textarea>
-<textarea id="recipeSteps" placeholder="Préparation..."></textarea>
-<button class="action" onclick="addRecipe()">Ajouter la recette ♡</button>
-</div>
+<h2>Notre carnet de recettes 🍪</h2>
+<input id="recipeTitle" placeholder="Nom de la recette">
+<textarea id="recipeIngredients" placeholder="Ingrédients"></textarea>
+<textarea id="recipeInstructions" placeholder="Préparation"></textarea>
+<button onclick="addRecipe()">Enregistrer la recette</button>
 <div id="recipeList"></div>
-</section>
-
-<section id="profile" hidden>
-<h2>🎀 Nos petits profils</h2>
-<div class="card">
-<h3>Mon profil</h3>
-<input id="profileName" placeholder="Mon prénom ou surnom">
-<textarea id="profileBio" placeholder="Quelques mots sur moi..."></textarea>
-<input id="profileColor" type="color" value="#eac9df">
-<button class="action" onclick="saveProfile()">Enregistrer mon profil</button>
-<p id="profileResult"></p>
 </div>
 </section>
+
+<section id="profile" class="panel">
+<div class="card">
+<h2>Notre petit profil 🌙</h2>
+<p id="profileName"></p>
+<p>Un compte réservé aux membres de Bubulle.</p>
+<button class="secondary" onclick="signOut()">Se déconnecter</button>
+</div>
+</section>
+</div>
+<p id="status">Bubulle se prépare... 🫧</p>
 </main>
-<footer>Fait avec ♡ pour notre petite bulle</footer>
 
 <script>
-function show(id,button){
-document.querySelectorAll('main section').forEach(s=>s.hidden=true);
-document.getElementById(id).hidden=false;
-document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
-button.classList.add('active');
-}
-function saveNote(){
-localStorage.setItem('dailyNote',document.getElementById('dailyNote').value);
-document.getElementById('noteResult').textContent='Ton petit mot est enregistré ♡';
-}
-document.getElementById('dailyNote').value=localStorage.getItem('dailyNote')||'';
+const SUPABASE_URL = "https://zyijxxmeztccgncywlls.supabase.co)";
+const SUPABASE_KEY = "sb_publishable_QKe-EIj_TTQAq8t7atqnQQ_-D3LdKFB";
 
-function sendMessage(){
-let input=document.getElementById('messageText');
-if(!input.value.trim())return;
-let messages=JSON.parse(localStorage.getItem('messages')||'[]');
-messages.push(input.value);
-localStorage.setItem('messages',JSON.stringify(messages));
-input.value='';
-renderMessages();
-}
-function renderMessages(){
-let messages=JSON.parse(localStorage.getItem('messages')||'[]');
-document.getElementById('messageList').innerHTML=messages.map(m=>'<div class="card">'+escapeHTML(m)+'</div>').join('');
-}
-function escapeHTML(s){
-return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-}
-renderMessages();
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+let currentUser = null;
+let displayName = "Membre";
 
-function addPhoto(){
-let file=document.getElementById('photoFile').files[0];
-if(!file)return alert('Choisis une photo !');
-let reader=new FileReader();
-reader.onload=()=>{
-let photos=JSON.parse(localStorage.getItem('photos')||'[]');
-photos.push({src:reader.result,caption:document.getElementById('photoCaption').value});
-localStorage.setItem('photos',JSON.stringify(photos));
-renderPhotos();
-};
-reader.readAsDataURL(file);
+function status(message){
+ document.getElementById("status").textContent=message;
 }
-function renderPhotos(){
-let photos=JSON.parse(localStorage.getItem('photos')||'[]');
-document.getElementById('photoList').innerHTML=photos.map(p=>'<div class="polaroid"><img src="'+p.src+'"><p>'+escapeHTML(p.caption||'Un joli souvenir ♡')+'</p></div>').join('');
-}
-renderPhotos();
 
-function addRecipe(){
-let name=document.getElementById('recipeName').value.trim();
-if(!name)return alert('Donne un nom à ta recette !');
-let recipes=JSON.parse(localStorage.getItem('recipes')||'[]');
-recipes.push({name,ingredients:document.getElementById('recipeIngredients').value,steps:document.getElementById('recipeSteps').value});
-localStorage.setItem('recipes',JSON.stringify(recipes));
-renderRecipes();
-document.getElementById('recipeName').value='';
-document.getElementById('recipeIngredients').value='';
-document.getElementById('recipeSteps').value='';
+async function signIn(){
+ const email=document.getElementById("email").value.trim();
+ const password=document.getElementById("password").value;
+ const result=await db.auth.signInWithPassword({email,password});
+ if(result.error){
+  document.getElementById("loginError").textContent="Connexion impossible. Vérifie tes identifiants.";
+  return;
+ }
+ await startApp();
 }
-function renderRecipes(){
-let recipes=JSON.parse(localStorage.getItem('recipes')||'[]');
-document.getElementById('recipeList').innerHTML=recipes.map(r=>'<div class="card"><h3>'+escapeHTML(r.name)+'</h3><b>Ingrédients</b><p>'+escapeHTML(r.ingredients).replace(/\n/g,'<br>')+'</p><b>Préparation</b><p>'+escapeHTML(r.steps).replace(/\n/g,'<br>')+'</p></div>').join('');
-}
-renderRecipes();
 
-function saveProfile(){
-localStorage.setItem('profileName',document.getElementById('profileName').value);
-localStorage.setItem('profileBio',document.getElementById('profileBio').value);
-localStorage.setItem('profileColor',document.getElementById('profileColor').value);
-document.getElementById('profileResult').textContent='Profil enregistré ♡';
+async function startApp(){
+ const {data}=await db.auth.getUser();
+ currentUser=data.user;
+ if(!currentUser)return;
+
+ const member=await db.from("bubulle_members")
+  .select("display_name")
+  .eq("user_id",currentUser.id)
+  .single();
+
+ if(member.error){
+  status("Ce compte n'est pas autorisé dans Bubulle.");
+  await db.auth.signOut();
+  return;
+ }
+
+ displayName=member.data.display_name;
+ document.getElementById("login").classList.add("hidden");
+ document.getElementById("app").classList.remove("hidden");
+ document.getElementById("welcome").textContent="Coucou "+displayName+" ♡";
+ document.getElementById("profileName").textContent="Connectée en tant que "+displayName;
+ setChallenge();
+ await loadMessages();
+ await loadRecipes();
+ await loadPhotos();
+
+ db.channel("bubulle-messages")
+  .on("postgres_changes",{event:"*",schema:"public",table:"messages"},loadMessages)
+  .subscribe();
+
+ status("Bubulle est prête ! 🫧");
 }
-document.getElementById('profileName').value=localStorage.getItem('profileName')||'';
-document.getElementById('profileBio').value=localStorage.getItem('profileBio')||'';
-document.getElementById('profileColor').value=localStorage.getItem('profileColor')||'#eac9df';
+
+function showTab(id,button){
+ document.querySelectorAll(".panel").forEach(p=>p.classList.remove("active"));
+ document.getElementById(id).classList.add("active");
+ document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
+ button.classList.add("active");
+ if(id==="messages")loadMessages();
+ if(id==="album")loadPhotos();
+ if(id==="recipes")loadRecipes();
+}
+
+async function sendMessage(){
+ const field=document.getElementById("messageText");
+ const content=field.value.trim();
+ if(!content)return;
+ const {error}=await db.from("messages").insert({
+  content,
+  sender:displayName,
+  user_id:currentUser.id
+ });
+ if(error){status("Impossible d'envoyer le message.");return;}
+ field.value="";
+ await loadMessages();
+}
+
+async function loadMessages(){
+ if(!currentUser)return;
+ const {data,error}=await db.from("messages")
+  .select("content,sender,created_at")
+  .order("created_at",{ascending:true});
+ const list=document.getElementById("messageList");
+ if(error){list.textContent="Impossible de charger les messages.";return;}
+ list.innerHTML="";
+ (data||[]).forEach(m=>{
+  const div=document.createElement("div");
+  div.className="item";
+  const name=document.createElement("strong");
+  name.textContent=m.sender+" : ";
+  const content=document.createElement("span");
+  content.textContent=m.content;
+  const date=document.createElement("small");
+  date.textContent=" · "+new Date(m.created_at).toLocaleString("fr-FR");
+  div.append(name,content,date);
+  list.appendChild(div);
+ });
+}
+
+async function addRecipe(){
+ const title=document.getElementById("recipeTitle").value.trim();
+ const ingredients=document.getElementById("recipeIngredients").value.trim();
+ const instructions=document.getElementById("recipeInstructions").value.trim();
+ if(!title)return;
+ const {error}=await db.from("recipes").insert({title,ingredients,instructions});
+ if(error){status("Impossible d'enregistrer la recette.");return;}
+ document.getElementById("recipeTitle").value="";
+ document.getElementById("recipeIngredients").value="";
+ document.getElementById("recipeInstructions").value="";
+ await loadRecipes();
+}
+
+async function loadRecipes(){
+ if(!currentUser)return;
+ const {data,error}=await db.from("recipes").select("*").order("created_at",{ascending:false});
+ const list=document.getElementById("recipeList");
+ if(error){list.textContent="Impossible de charger les recettes.";return;}
+ list.innerHTML="";
+ (data||[]).forEach(r=>{
+  const div=document.createElement("div");
+  div.className="item";
+  const title=document.createElement("h3");
+  title.textContent="🍰 "+r.title;
+  const ingredients=document.createElement("p");
+  ingredients.textContent="Ingrédients : "+(r.ingredients||"");
+  const instructions=document.createElement("p");
+  instructions.textContent="Préparation : "+(r.instructions||"");
+  div.append(title,ingredients,instructions);
+  list.appendChild(div);
+ });
+}
+
+async function uploadPhoto(){
+ const file=document.getElementById("photoFile").files[0];
+ const caption=document.getElementById("photoCaption").value.trim();
+ if(!file){status("Choisis d'abord une photo.");return;}
+ if(file.size>8*1024*1024){status("La photo doit faire moins de 8 Mo.");return;}
+ const path=currentUser.id+"/"+Date.now()+"-"+file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
+ const upload=await db.storage.from("bubulle-photos").upload(path,file);
+ if(upload.error){status("Envoi de la photo impossible.");return;}
+ const saved=await db.from("photos").insert({image_url:path,caption});
+ if(saved.error){status("Photo envoyée, mais enregistrement impossible.");return;}
+ document.getElementById("photoFile").value="";
+ document.getElementById("photoCaption").value="";
+ await loadPhotos();
+ status("Photo ajoutée à l'album ♡");
+}
+
+async function loadPhotos(){
+ if(!currentUser)return;
+ const {data,error}=await db.from("photos").select("*").order("created_at",{ascending:false});
+ const list=document.getElementById("photoList");
+ if(error){list.textContent="Impossible de charger les photos.";return;}
+ list.innerHTML="";
+ for(const p of (data||[])){
+  const signed=await db.storage.from("bubulle-photos").createSignedUrl(p.image_url,3600);
+  const div=document.createElement("div");
+  div.className="item";
+  if(!signed.error){
+   const img=document.createElement("img");
+   img.className="photo";
+   img.src=signed.data.signedUrl;
+   img.alt="Photo partagée";
+   div.appendChild(img);
+  }
+  const caption=document.createElement("p");
+  caption.textContent=p.caption||"Un souvenir de nous ♡";
+  div.appendChild(caption);
+  list.appendChild(div);
+ }
+}
+
+function setChallenge(){
+ const challenges=[
+  "Photographiez quelque chose qui vous fait penser à l'autre.",
+  "Partagez un petit détail joli de votre journée.",
+  "Envoyez une photo de quelque chose qui vous fait rire.",
+  "Photographiez votre endroit préféré du moment.",
+  "Montrez quelque chose qui vous rappelle un souvenir ensemble.",
+  "Partagez une petite gourmandise d'aujourd'hui.",
+  "Prenez en photo une couleur qui représente votre humeur."
+ ];
+ const day=Math.floor(Date.now()/86400000);
+ document.getElementById("challenge").textContent=challenges[day%challenges.length];
+}
+
+async function signOut(){
+ await db.auth.signOut();
+ location.reload();
+}
+
+db.auth.getSession().then(({data})=>{
+ if(data.session)startApp();
+ else status("Connecte-toi pour entrer dans Bubulle ♡");
+});
 </script>
 </body>
 </html>
+
