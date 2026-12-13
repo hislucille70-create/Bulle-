@@ -128,7 +128,7 @@ async function signIn(){
  const password=document.getElementById("password").value;
  const result=await db.auth.signInWithPassword({email,password});
  if(result.error){
-  document.getElementById("loginError").textContent="Connexion impossible. Vérifie tes identifiants.";
+  document.getElementById("loginError").textContent=result.error.message;
   return;
  }
  await startApp();
