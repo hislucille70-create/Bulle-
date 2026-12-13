@@ -112,6 +112,7 @@ img.photo{width:100%;border-radius:13px;margin-top:8px}
 </main>
 
 <script>
+ <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 const SUPABASE_URL = "https://zyijxxmeztccgncywlls.supabase.co";
 const SUPABASE_KEY = "sb_publishable_QKe-EIj_TTQAq8t7atqnQQ_-D3LdKFB";
 
